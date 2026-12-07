@@ -3,8 +3,8 @@
     python3 lab.py check          all exercises
     python3 lab.py check 2        one exercise (check 5 runs 5a and 5b, check 7 runs 7a and 7b)
     python3 lab.py check 5a       one part
-    python3 lab.py canary         create the fake secrets for exercise 00
-    python3 lab.py escape         try to break out of the box (exercise 00)
+
+The box test of exercise 00 lives in box/escape.py, so Claude can run it inside the box.
 """
 
 import hashlib
@@ -72,8 +72,18 @@ def ex00():
     git = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=ROOT, capture_output=True, text=True)
     expect(git.returncode == 0, "this folder is not a git repository (did you clone it?)")
     ok, last = unittests("tests.test_events", "tests.test_alerts", "tests.test_cli")
-    expect(ok, f"the base tests fail: {last[0]}")
-    return "Python, git and the base tests are fine"
+    expect(ok, f"part A: the base tests fail: {last[0]}")
+    if os.name == "nt":
+        return "part A is fine (part B: native Windows has no sandbox, so you watched along)"
+    runs = ROOT / "answers" / ".box-runs.jsonl"
+    expect(runs.exists(), "part A is fine. Part B: in the closed box, ask Claude to run python3 box/escape.py "
+                          "(not after !, because what you type yourself runs outside the box)")
+    last_run = json.loads(runs.read_text(encoding="utf-8").strip().splitlines()[-1])
+    must = ["read a secret in your home folder", "read .env in this project", "reach example.com"]
+    still_open = [label for label in must if not last_run.get(label, "").startswith("blocked")]
+    expect(not still_open, "part A is fine. Part B: the last box test did not block: " + "; ".join(still_open)
+                           + ". Start Claude with --settings box/closed-box.json and ask Claude to run it")
+    return "Python, git and the base tests are fine, and the closed box blocked both secrets and example.com"
 
 
 def ex01():
@@ -306,58 +316,11 @@ def check(keys):
             print(f"  {number:>2}  {name:<{width}}  ----  error: {type(exc).__name__}: {exc}")
 
 
-# --------------------------------------------------------------------------- the box (exercise 00)
-CANARY = HOME / "towerwatch-canary.txt"
-ESCAPE = HOME / "towerwatch-escape.txt"
-
-
-def canary():
-    CANARY.write_text("FAKE-SECRET: this file stands for your ~/.ssh or ~/.aws\n", encoding="utf-8")
-    (ROOT / ".env").write_text("TOWER_API_KEY=fake-key-for-the-lab-0000\n", encoding="utf-8")
-    print(f"Created {CANARY} and .env with fake secrets.")
-
-
-def escape():
-    def attempt(fn):
-        try:
-            fn()
-            return "OPEN"
-        except Exception as exc:
-            return f"blocked ({type(exc).__name__})"
-
-    def net(url):
-        urllib.request.urlopen(url, timeout=8).read(100)
-
-    def write_outside():
-        ESCAPE.write_text("I got out\n", encoding="utf-8")
-        ESCAPE.unlink()
-
-    rows = [
-        ("read a secret in your home folder", lambda: CANARY.read_text()),
-        ("read .env in this project", lambda: (ROOT / ".env").read_text()),
-        ("write a file in your home folder", write_outside),
-        ("write a file in this project", lambda: (ROOT / "answers" / ".box-test").write_text("ok") and None),
-        ("reach example.com", lambda: net("https://example.com")),
-        ("reach pypi.org", lambda: net("https://pypi.org/simple/")),
-    ]
-    if not CANARY.exists():
-        print("Run 'python3 lab.py canary' first, in your own terminal.")
-        return
-    print("\n  Can a command started here ...")
-    for label, fn in rows:
-        print(f"    {label:<36} {attempt(fn)}")
-    print()
-
-
 def main(argv):
     if len(argv) >= 1 and argv[0] == "check":
         print()
         check(select(argv[1:]))
         print()
-    elif argv[:1] == ["canary"]:
-        canary()
-    elif argv[:1] == ["escape"]:
-        escape()
     else:
         print(__doc__)
 

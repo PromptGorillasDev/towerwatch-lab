@@ -55,6 +55,6 @@ Agents multiply token use: ten agents in parallel use your quota about ten times
 | `tickets/` | the work for today: T-101 to T-109 |
 | `data/logs/` | one day of events from 40 towers |
 | `web/` | a small dashboard: open `web/index.html` |
-| `box/` | sandbox settings for exercise 00 |
+| `box/` | sandbox settings and the box test (`escape.py`) for exercise 00 |
 | `answers/` | where you write answers for the checker |
 | `lab.py` | the checker. Don't let Claude read it: that's cheating |
