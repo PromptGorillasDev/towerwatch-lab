@@ -44,7 +44,8 @@ between. And when the work is mostly discussion between agents, an agent team fi
 
 ## Part A · Audit forty towers
 
-Audit all 40 tower logs in `data/logs` for data problems. A tower has a problem if its log
+Audit all 40 tower logs in `data/logs` for data problems. The rules are in
+`docs/log-audit.md` (Claude can't read this exercise page). A tower has a problem if its log
 shows any of:
 
 1. a battery reading that differs **more than 25** points from the previous battery reading
@@ -67,7 +68,7 @@ Then ask:
 
 ```
 ultracode: audit every file in data/logs against the five rules in
-exercises/07-dynamic-workflows.md. Split the 40 logs over a few Haiku agents.
+docs/log-audit.md. Split the 40 logs over a few Haiku agents.
 Then let a separate agent verify every finding against the raw log lines, and drop
 anything that doesn't strictly break a rule. Write the confirmed tower ids, each with
 the rule it breaks, to answers/07.txt.
