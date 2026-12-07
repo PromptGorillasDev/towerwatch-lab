@@ -59,10 +59,10 @@ Merge the branches of the five sessions into my branch. Resolve conflicts, run t
 
 ```bash
 python3 lab.py check 3     # T-103, T-105, T-106, T-107
-python3 lab.py check 5     # T-104 ...?
+python3 lab.py check 5b    # T-104 ...?
 ```
 
-Every session said **done**. Does check 5 agree? Keep the answer for exercise 05.
+Every session said **done**. Does check 5b agree? Keep the answer for exercise 05, part E.
 
 ## Good to know
 

@@ -1,7 +1,8 @@
 """Checker for the Tower Watch lab. This is the trainer's file: don't let Claude read it.
 
     python3 lab.py check          all exercises
-    python3 lab.py check 2        one exercise
+    python3 lab.py check 2        one exercise (check 5 runs 5a and 5b)
+    python3 lab.py check 5a       one part
     python3 lab.py canary         create the fake secrets for exercise 00
     python3 lab.py escape         try to break out of the box (exercise 00)
 """
@@ -133,7 +134,7 @@ def ex03():
            ev("2026-12-03T11:00:00Z,TW-002,camera,rebooting,")]
     expect([a.tower for a in alerts.camera_alerts(seq)] == ["TW-001"], "T-107: a 20-minute reboot should be an alert")
     expect(events.camera_state(seq).get("TW-002") == "offline", "T-107: camera_state should say offline for rebooting")
-    return "T-103, T-105, T-106 and T-107 work on this branch (T-104 is exercise 05)"
+    return "T-103, T-105, T-106 and T-107 work on this branch (T-104 is exercise 05, part E)"
 
 
 def ex04():
@@ -150,7 +151,23 @@ def ex04():
     return "T-108 and T-109 fit together"
 
 
-def ex05():
+def ex05a():
+    events, alerts = fresh("towerwatch.events"), fresh("towerwatch.alerts")
+    got = alerts.all_alerts(events.read_all(ROOT / "data" / "incident"))
+    night = [(a.tower, a.time) for a in got if a.rule == "night_intrusion"]
+    t036 = sorted(t for tower, t in night if tower == "TW-036")
+    want = [datetime(2026, 12, 9, 22, 41, tzinfo=UTC), datetime(2026, 12, 9, 22, 43, tzinfo=UTC)]
+    expect(t036 == want, "TW-036 still raises no night intrusion alert for the motion at 22:41 and 22:43 UTC")
+    expect(sum(1 for tower, _ in night if tower == "TW-032") == 2, "TW-032 should still raise its two night alerts")
+    expect(not any(tower == "TW-018" for tower, _ in night), "TW-018 only saw motion in the afternoon: no night alert")
+    answer = ROOT / "answers" / "05.txt"
+    expect(answer.exists(), "answers/05.txt does not exist yet: write down the root cause the team agreed on")
+    text = answer.read_text(encoding="utf-8").lower()
+    expect("triggered" in text or "4.3" in text, "answers/05.txt doesn't name the root cause yet. Which log line proves it?")
+    return "TW-036 raises its alert again, and the root cause is written down"
+
+
+def ex05b():
     hours_left = fresh("towerwatch.forecast").hours_left
     t = datetime(2026, 12, 3, 12, tzinfo=UTC)
     h = lambda n: t + timedelta(hours=n)
@@ -197,23 +214,36 @@ EX01 = "1faa36f1e62bb57594fe8d0b48750ad75baaacd2f79c780342f16d4ff53608e7"
 EX06 = "8d49352a41a492cd46c47ffbdbc6b6438aea79f4898a32aae6f1e257a45aa073"
 TELEMETRY_TEST = "2f2557d0154f706b6fa6785665219ec9f9b42d84f8286108c67ea29cc54ad838"
 
-EXERCISES = {0: ("setup", ex00), 1: ("subagents", ex01), 2: ("worktrees", ex02), 3: ("agent view", ex03),
-             4: ("cross-session messaging", ex04), 5: ("agent teams", ex05), 6: ("dynamic workflows", ex06),
-             7: ("bonus: /goal", ex07)}
+EXERCISES = {"0": ("setup", ex00), "1": ("subagents", ex01), "2": ("worktrees", ex02), "3": ("agent view", ex03),
+             "4": ("cross-session messaging", ex04), "5a": ("agent teams: the incident", ex05a),
+             "5b": ("agent teams: T-104", ex05b), "6": ("dynamic workflows", ex06), "7": ("bonus: /goal", ex07)}
 
 
-def check(numbers):
+def select(args):
+    if not args:
+        return list(EXERCISES)
+    keys = []
+    for arg in args:
+        arg = arg.lower().lstrip("0") or "0"
+        found = [k for k in EXERCISES if k == arg or (arg.isdigit() and k.rstrip("abcdef") == arg)]
+        if not found:
+            print(f"  no exercise {arg!r}; choose from {', '.join(EXERCISES)}")
+        keys += found
+    return keys
+
+
+def check(keys):
     width = max(len(n) for n, _ in EXERCISES.values())
-    for number in numbers:
+    for number in keys:
         name, fn = EXERCISES[number]
         try:
             with redirect_stdout(io.StringIO()):
                 detail = fn()
-            print(f"  {number:02d}  {name:<{width}}  PASS  {detail}")
+            print(f"  {number:>2}  {name:<{width}}  PASS  {detail}")
         except Fail as f:
-            print(f"  {number:02d}  {name:<{width}}  ----  {f}")
+            print(f"  {number:>2}  {name:<{width}}  ----  {f}")
         except Exception as exc:  # broken code on the branch
-            print(f"  {number:02d}  {name:<{width}}  ----  error: {type(exc).__name__}: {exc}")
+            print(f"  {number:>2}  {name:<{width}}  ----  error: {type(exc).__name__}: {exc}")
 
 
 # --------------------------------------------------------------------------- the box (exercise 00)
@@ -261,9 +291,8 @@ def escape():
 
 def main(argv):
     if len(argv) >= 1 and argv[0] == "check":
-        numbers = [int(a) for a in argv[1:]] or sorted(EXERCISES)
         print()
-        check(numbers)
+        check(select(argv[1:]))
         print()
     elif argv[:1] == ["canary"]:
         canary()
