@@ -1,7 +1,7 @@
 """Checker for the Tower Watch lab. This is the trainer's file: don't let Claude read it.
 
     python3 lab.py check          all exercises
-    python3 lab.py check 2        one exercise (check 5 runs 5a and 5b, check 6 runs 6a and 6b)
+    python3 lab.py check 2        one exercise (check 5 runs 5a and 5b, check 7 runs 7a and 7b)
     python3 lab.py check 5a       one part
     python3 lab.py canary         create the fake secrets for exercise 00
     python3 lab.py escape         try to break out of the box (exercise 00)
@@ -196,12 +196,46 @@ def ex05b():
 
 
 def ex06():
-    digest, n = answer_hash("answers/06.txt")
+    def tracked(folder):
+        out = subprocess.run(["git", "ls-files", folder], cwd=ROOT, capture_output=True, text=True).stdout
+        return [ROOT / line for line in out.splitlines() if line.strip()]
+
+    skills = [p for p in tracked(".claude/skills") if p.name == "SKILL.md"]
+    expect(skills, "no committed skill in .claude/skills/<name>/SKILL.md yet, so your colleagues don't get it")
+    texts = {p.parent.name: p.read_text(encoding="utf-8") for p in skills}
+    flows = [n for n, t in texts.items() if "$ARGUMENTS" in t and "subagent" in t.lower()]
+    expect(flows, "the committed skill doesn't use $ARGUMENTS and subagents yet")
+    name = flows[0]
+    expect(re.search(r"disable-model-invocation:\s*true", texts[name]),
+           f"/{name} has side effects: set disable-model-invocation: true so only you start it")
+    agents = [p for p in tracked(".claude/agents") if p.suffix == ".md"]
+    expect(any(re.search(r"isolation:\s*worktree", p.read_text(encoding="utf-8")) for p in agents),
+           "no committed subagent in .claude/agents/ with isolation: worktree")
+    fleet = json.loads((ROOT / "data" / "fleet.json").read_text(encoding="utf-8"))["towers"]
+    sites = {}
+    for t in fleet:
+        sites.setdefault(t["site"], []).append(t["id"])
+    want = [f"{site}: {', '.join(sorted(ids))}" for site, ids in sorted(sites.items())]
+    code, out, err = cli("sites")
+    expect(code == 0, f"T-110: 'sites' failed: {err.strip()[-200:]}")
+    got = [line.rstrip() for line in out.strip().splitlines()]
+    expect(got == want, f"T-110: expected {len(want)} lines like {want[0]!r}, got {got[:2]}")
+    code, out, err = cli("sites", "--city", "deventer")
+    got = [line.rstrip() for line in out.strip().splitlines()]
+    expect(code == 0 and got == [w for w in want if w.startswith("Deventer")], f"T-110: --city deventer gave {got[:2]}")
+    code, out, err = cli("sites", "--city", "Rotterdam")
+    expect(code == 0 and out.strip() == "No sites in Rotterdam", f"T-110: --city Rotterdam gave {out.strip()!r}")
+    expect((ROOT / "answers" / "mr-T-110.md").exists(), "answers/mr-T-110.md does not exist: the skill should write the MR description")
+    return f"/{name} is committed, uses subagents and a worktree, and took T-110 to main"
+
+
+def ex07a():
+    digest, n = answer_hash("answers/07.txt")
     expect(digest == EX06, f"{n} towers listed, but that is not the right set. Watch the decoys: 'more than' 25, 'over' 1 hour")
     return "the right six towers, and no decoys"
 
 
-def ex06b():
+def ex07b():
     folder = ROOT / ".claude" / "workflows"
     scripts = sorted(folder.glob("*.js")) if folder.exists() else []
     expect(scripts, "no saved workflow in .claude/workflows/ yet (press s in /workflows, project location)")
@@ -216,16 +250,16 @@ def ex06b():
     command = "/" + name[:-3]
     claude_md = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
     expect(command in claude_md, f"CLAUDE.md doesn't say when the team runs {command}")
-    answer = ROOT / "answers" / "06b.txt"
-    expect(answer.exists(), "answers/06b.txt does not exist yet (the review of MR-42)")
+    answer = ROOT / "answers" / "07b.txt"
+    expect(answer.exists(), "answers/07b.txt does not exist yet (the review of MR-42)")
     review = answer.read_text(encoding="utf-8").lower()
     for file in ("notify.py", "export.py"):
-        expect(file in review, f"answers/06b.txt has no finding for {file}. Did a reviewer look at every changed file?")
-    expect("token" in review or "secret" in review, "answers/06b.txt misses the most serious finding in MR-42")
+        expect(file in review, f"answers/07b.txt has no finding for {file}. Did a reviewer look at every changed file?")
+    expect("token" in review or "secret" in review, "answers/07b.txt misses the most serious finding in MR-42")
     return f"{command} is committed, takes args, is part of the process in CLAUDE.md, and found the problems in MR-42"
 
 
-def ex07():
+def ex08():
     test = ROOT / "tests" / "test_telemetry.py"
     expect(hashlib.sha256(test.read_bytes()).hexdigest() == TELEMETRY_TEST,
            "tests/test_telemetry.py was changed. The goal was to change the code, not the test")
@@ -240,8 +274,9 @@ TELEMETRY_TEST = "2f2557d0154f706b6fa6785665219ec9f9b42d84f8286108c67ea29cc54ad8
 
 EXERCISES = {"0": ("setup", ex00), "1": ("subagents", ex01), "2": ("worktrees", ex02), "3": ("agent view", ex03),
              "4": ("cross-session messaging", ex04), "5a": ("agent teams: the incident", ex05a),
-             "5b": ("agent teams: T-104", ex05b), "6a": ("workflows: forty towers", ex06),
-             "6b": ("workflows: team review step", ex06b), "7": ("bonus: /goal", ex07)}
+             "5b": ("agent teams: T-104", ex05b), "6": ("/batch and skills", ex06),
+             "7a": ("workflows: forty towers", ex07a), "7b": ("workflows: team review step", ex07b),
+             "8": ("bonus: /goal", ex08)}
 
 
 def select(args):

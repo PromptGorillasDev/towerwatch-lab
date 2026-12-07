@@ -1,4 +1,4 @@
-# 07 · Bonus: keep going until it's green with /goal
+# 08 · Bonus: keep going until it's green with /goal
 
 **Time:** 15 min · **Docs:** [Keep Claude working toward a goal](https://code.claude.com/docs/en/goal)
 
@@ -31,7 +31,7 @@ status, turns and tokens so far.
 
 ## Check
 
-`python3 lab.py check 7`
+`python3 lab.py check 8`
 
 ## Related
 

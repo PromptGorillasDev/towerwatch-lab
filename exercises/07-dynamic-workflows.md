@@ -1,10 +1,10 @@
-# 06 · Dynamic workflows: the same job for every file, as a script your team shares
+# 07 · Dynamic workflows: the same job for every file, as a script your team shares
 
-**Time:** 50 min, plus 10 min for the optional part F · **Docs:** [Orchestrate subagents at scale with dynamic workflows](https://code.claude.com/docs/en/workflows)
+**Time:** 50 min · **Docs:** [Orchestrate subagents at scale with dynamic workflows](https://code.claude.com/docs/en/workflows)
 
 ## What a workflow is
 
-With subagents and agent teams, Claude is the one who decides, turn by turn, what happens
+With subagents, skills and agent teams, Claude is the one who decides, turn by turn, what happens
 next, and every result comes back into a context window. A workflow moves that plan into a
 script. Claude writes a small JavaScript file for your task, and a runtime runs it in the
 background, separate from your conversation. The script decides which agents to start,
@@ -67,10 +67,10 @@ Then ask:
 
 ```
 ultracode: audit every file in data/logs against the five rules in
-exercises/06-dynamic-workflows.md. Split the 40 logs over a few Haiku agents.
+exercises/07-dynamic-workflows.md. Split the 40 logs over a few Haiku agents.
 Then let a separate agent verify every finding against the raw log lines, and drop
 anything that doesn't strictly break a rule. Write the confirmed tower ids, each with
-the rule it breaks, to answers/06.txt.
+the rule it breaks, to answers/07.txt.
 ```
 
 Claude shows the planned phases before it runs. Choose **Yes, run it**, and follow the run
@@ -104,7 +104,7 @@ Your team reviews every merge request against `docs/REVIEW.md`. Stay on `mr-42` 
 Use a workflow to review every file changed on this branch compared to main, against the
 rules in docs/REVIEW.md. Start one reviewer per changed file, on Haiku. Then let a
 separate agent try to disprove each finding, and keep only the findings that survive.
-Merge them into one list, ranked by severity, and write it to answers/06b.txt.
+Merge them into one list, ranked by severity, and write it to answers/07b.txt.
 ```
 
 Before you approve, read the plan. Count how many reviewers it will start, and check that
@@ -147,25 +147,12 @@ claude --model sonnet
 
 Type `/` and look for `mr-review` in the list. Your colleague didn't have to write
 anything: the step came along with the repo. If your budget allows, run `/mr-review` and
-compare its list with `answers/06b.txt`. The first time you run a saved workflow, Claude
+compare its list with `answers/07b.txt`. The first time you run a saved workflow, Claude
 asks for approval, and now it also offers **Yes, and don't ask again** for this project.
 
 ## Check
 
-`python3 lab.py check 6` runs both parts: 6a for the audit and 6b for the team review step (in your own folder, on main).
-
-## Part F · Optional: `/batch` for a change across many files
-
-A workflow is a good fit for investigating and reviewing. When the job is the same
-**change** in many places, there's `/batch`:
-
-```
-/batch add a docstring to every public function in towerwatch/ that doesn't have one
-```
-
-Before it changes anything, `/batch` researches the code and shows a plan of 5 to 30
-units for you to approve. Then each unit gets its own agent in its own worktree. If your
-budget is tight, read the plan and answer **No**: the plan is the most instructive part.
+`python3 lab.py check 7` runs both parts: 7a for the audit and 7b for the team review step (in your own folder, on main).
 
 ## Good to know
 
@@ -182,9 +169,9 @@ budget is tight, read the plan and answer **No**: the plan is the most instructi
 
 ## Who holds the plan?
 
-| | subagents | agent team | workflow |
-|---|---|---|---|
-| decides what runs next | Claude, turn by turn | the lead, turn by turn | the script |
-| where results live | Claude's context | a shared task list | script variables |
-| scale | a few per turn | a handful of peers | dozens to hundreds |
-| what you can repeat | the worker | the team setup | the whole orchestration |
+| | subagents | skill | agent team | workflow |
+|---|---|---|---|---|
+| decides what runs next | Claude, turn by turn | Claude, following the skill | the lead, turn by turn | the script |
+| where results live | Claude's context | Claude's context | a shared task list | script variables |
+| scale | a few per turn | same as subagents | a handful of peers | dozens to hundreds |
+| what you can repeat | the worker | the instructions | the team setup | the whole orchestration |
