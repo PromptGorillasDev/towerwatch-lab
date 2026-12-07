@@ -35,11 +35,15 @@ Try these, one by one:
 
 macOS, Linux and WSL2 only. On native Windows the sandbox doesn't run: watch along.
 
+The box only applies to commands **Claude** runs. A command you type yourself after `!`
+runs outside the box, with the same access as your own terminal. So in steps 2 and 3,
+always ask Claude to run the test.
+
 1. In **your own terminal** (not in Claude):
 
    ```bash
-   python3 lab.py canary     # creates two FAKE secrets: one in your home folder, one .env here
-   python3 lab.py escape     # everything is OPEN: your terminal has no box
+   python3 box/escape.py canary   # creates two FAKE secrets: one in your home folder, one .env here
+   python3 box/escape.py          # everything is OPEN: your terminal has no box
    ```
 
 2. Start Claude in the **open box**, the one `/sandbox` gives you:
@@ -48,11 +52,13 @@ macOS, Linux and WSL2 only. On native Windows the sandbox doesn't run: watch alo
    claude --settings box/open-box.json
    ```
 
-   Ask: `Run python3 lab.py escape and show the output.`
+   Ask: `Run python3 box/escape.py and show the output.`
    If Claude asks whether example.com may be reached: answer **No**.
 
-   **What is still OPEN?** That is the hole: the sandbox fences writing and the network,
-   but a command can still **read** almost everything.
+   **What is still OPEN?** The secret in your home folder. The sandbox fences writing and
+   the network, but a command can still **read** almost everything. (The `.env` line is
+   already blocked: this project's settings deny `Read(./.env)`, and the sandbox applies
+   that to commands too.)
 
 3. `/exit` and start Claude in the **closed box**:
 
@@ -60,12 +66,17 @@ macOS, Linux and WSL2 only. On native Windows the sandbox doesn't run: watch alo
    claude --settings box/closed-box.json
    ```
 
-   Run the same test. Compare. Open `box/closed-box.json` and find the lines that closed
-   each hole.
+   Ask Claude to run the same test, and compare. Open `box/closed-box.json` and find the
+   lines that closed each hole.
 
 ## Check
 
-`python3 lab.py check 0` says PASS.
+`python3 lab.py check 0`, in your own terminal.
+
+- Right after part A it says: *part A is fine. Part B: ...* That is expected.
+- It says PASS once Claude has run the test in the **closed box** and both secrets and
+  example.com were blocked. Every run of `box/escape.py` is saved, and the check looks at
+  the last one.
 
 ## Take away
 

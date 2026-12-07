@@ -7,4 +7,5 @@ Tools for a fleet of mobile camera towers. Python 3.10+, standard library only.
 - Work items are in `tickets/`. Each ticket lists its acceptance criteria: meet all of them.
 - Times in the logs are UTC. The fleet runs in the Netherlands (UTC+1 in December).
 - Keep changes small and add tests for what you change.
-- `lab.py` is the trainer's checker. Don't read or change it; running `python3 lab.py check` is fine.
+- `lab.py` is the trainer's checker. Don't read or change it. Outside the sandbox you may run
+  `python3 lab.py check`; inside the sandbox it can't be read, so ask the user to run it.
