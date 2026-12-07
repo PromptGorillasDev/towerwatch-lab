@@ -18,7 +18,8 @@
     "deny": [
       "Read(./lab.py)",
       "Edit(./lab.py)",
-      "Read(./.env)"
+      "Read(./.env)",
+      "Read(./exercises/**)"
     ]
   }
 }
