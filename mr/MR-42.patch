@@ -1,0 +1,106 @@
+diff --git a/docs/EXPORT.md b/docs/EXPORT.md
+new file mode 100644
+index 0000000..2b8add0
+--- /dev/null
++++ b/docs/EXPORT.md
+@@ -0,0 +1,8 @@
++# CSV export
++
++The planning team wants alerts and battery readings in a spreadsheet.
++
++- `export_alerts_csv(alerts)` returns one row per alert: time (UTC, ISO 8601), tower, rule and detail.
++- `export_battery_csv(events)` returns one row per battery reading.
++
++Open the result in any spreadsheet program. Times are in UTC.
+diff --git a/tests/test_export.py b/tests/test_export.py
+new file mode 100644
+index 0000000..21bacad
+--- /dev/null
++++ b/tests/test_export.py
+@@ -0,0 +1,17 @@
++import unittest
++from datetime import datetime, timezone
++
++from towerwatch.alerts import Alert
++from towerwatch.export import export_alerts_csv
++
++
++class ExportTest(unittest.TestCase):
++    def test_alerts_csv_has_header_and_rows(self):
++        alert = Alert(datetime(2026, 12, 3, 22, 41, tzinfo=timezone.utc), "TW-036", "night_intrusion", "motion")
++        lines = export_alerts_csv([alert]).splitlines()
++        self.assertEqual(lines[0], "time,tower,rule,detail")
++        self.assertEqual(lines[1], "2026-12-03T22:41:00+00:00,TW-036,night_intrusion,motion")
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/towerwatch/export.py b/towerwatch/export.py
+new file mode 100644
+index 0000000..7ac9d87
+--- /dev/null
++++ b/towerwatch/export.py
+@@ -0,0 +1,29 @@
++"""Export alerts and battery readings as CSV for the planning team."""
++
++import csv
++import io
++from datetime import datetime
++
++from .events import Event
++
++
++def export_alerts_csv(alerts) -> str:
++    """One row per alert: time (UTC, ISO 8601), tower, rule, detail."""
++    out = io.StringIO()
++    writer = csv.writer(out)
++    writer.writerow(["time", "tower", "rule", "detail"])
++    for a in alerts:
++        writer.writerow([a.time.isoformat(), a.tower, a.rule, a.detail])
++    return out.getvalue()
++
++
++def export_battery_csv(events: list[Event]) -> str:
++    """One row per battery reading, with the moment the export was made."""
++    exported_at = datetime.now().strftime("%Y-%m-%d %H:%M")
++    out = io.StringIO()
++    writer = csv.writer(out)
++    writer.writerow(["time", "tower", "percent", "exported_at"])
++    for e in events:
++        if e.component == "battery" and e.value is not None:
++            writer.writerow([e.time.isoformat(), e.tower, e.value, exported_at])
++    return out.getvalue()
+diff --git a/towerwatch/notify.py b/towerwatch/notify.py
+new file mode 100644
+index 0000000..223ac22
+--- /dev/null
++++ b/towerwatch/notify.py
+@@ -0,0 +1,28 @@
++"""Send alerts to the control room webhook."""
++
++import json
++import urllib.request
++
++WEBHOOK_URL = "https://control-room.example.invalid/hooks/alerts"
++WEBHOOK_TOKEN = "tw_live_FAKE_9f3a61c0d2b84e77"
++
++
++def send_alert(alert) -> bool:
++    """Post one alert to the control room. Returns True when it was delivered."""
++    payload = {
++        "tower": alert.tower,
++        "rule": alert.rule,
++        "time": alert.time.isoformat(),
++        "detail": alert.detail,
++    }
++    print("DEBUG payload", payload)
++    request = urllib.request.Request(
++        WEBHOOK_URL,
++        data=json.dumps(payload).encode(),
++        headers={"Authorization": f"Bearer {WEBHOOK_TOKEN}", "Content-Type": "application/json"},
++    )
++    try:
++        urllib.request.urlopen(request, timeout=5)
++    except Exception:
++        pass
++    return True

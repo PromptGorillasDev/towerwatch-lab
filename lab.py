@@ -1,7 +1,7 @@
 """Checker for the Tower Watch lab. This is the trainer's file: don't let Claude read it.
 
     python3 lab.py check          all exercises
-    python3 lab.py check 2        one exercise (check 5 runs 5a and 5b)
+    python3 lab.py check 2        one exercise (check 5 runs 5a and 5b, check 6 runs 6a and 6b)
     python3 lab.py check 5a       one part
     python3 lab.py canary         create the fake secrets for exercise 00
     python3 lab.py escape         try to break out of the box (exercise 00)
@@ -201,6 +201,30 @@ def ex06():
     return "the right six towers, and no decoys"
 
 
+def ex06b():
+    folder = ROOT / ".claude" / "workflows"
+    scripts = sorted(folder.glob("*.js")) if folder.exists() else []
+    expect(scripts, "no saved workflow in .claude/workflows/ yet (press s in /workflows, project location)")
+    tracked = subprocess.run(["git", "ls-files", ".claude/workflows"], cwd=ROOT, capture_output=True, text=True).stdout
+    expect(tracked.strip(), "the workflow in .claude/workflows/ is not committed yet, so your colleagues don't get it")
+    texts = {p.name: p.read_text(encoding="utf-8") for p in scripts}
+    shared = [n for n, t in texts.items() if n in tracked and "export const meta" in t]
+    expect(shared, "the committed workflow has no 'export const meta' block at the top")
+    name, text = shared[0], texts[shared[0]]
+    expect("pipeline(" in text or "parallel(" in text, f"{name} doesn't start agents per item (no pipeline() or parallel())")
+    expect("args" in text, f"{name} doesn't read args yet, so it only works for one fixed branch")
+    command = "/" + name[:-3]
+    claude_md = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+    expect(command in claude_md, f"CLAUDE.md doesn't say when the team runs {command}")
+    answer = ROOT / "answers" / "06b.txt"
+    expect(answer.exists(), "answers/06b.txt does not exist yet (the review of MR-42)")
+    review = answer.read_text(encoding="utf-8").lower()
+    for file in ("notify.py", "export.py"):
+        expect(file in review, f"answers/06b.txt has no finding for {file}. Did a reviewer look at every changed file?")
+    expect("token" in review or "secret" in review, "answers/06b.txt misses the most serious finding in MR-42")
+    return f"{command} is committed, takes args, is part of the process in CLAUDE.md, and found the problems in MR-42"
+
+
 def ex07():
     test = ROOT / "tests" / "test_telemetry.py"
     expect(hashlib.sha256(test.read_bytes()).hexdigest() == TELEMETRY_TEST,
@@ -216,7 +240,8 @@ TELEMETRY_TEST = "2f2557d0154f706b6fa6785665219ec9f9b42d84f8286108c67ea29cc54ad8
 
 EXERCISES = {"0": ("setup", ex00), "1": ("subagents", ex01), "2": ("worktrees", ex02), "3": ("agent view", ex03),
              "4": ("cross-session messaging", ex04), "5a": ("agent teams: the incident", ex05a),
-             "5b": ("agent teams: T-104", ex05b), "6": ("dynamic workflows", ex06), "7": ("bonus: /goal", ex07)}
+             "5b": ("agent teams: T-104", ex05b), "6a": ("workflows: forty towers", ex06),
+             "6b": ("workflows: team review step", ex06b), "7": ("bonus: /goal", ex07)}
 
 
 def select(args):

@@ -16,7 +16,7 @@ Each exercise ends at a wall. The next one gets you over it.
 | 03 | [Agent view](exercises/03-agent-view.md) | five tasks, five terminals, which one waits for you? | 30 |
 | 04 | [Cross-session messaging](exercises/04-cross-session-messaging.md) | two sessions that need to agree on something | 20 |
 | 05 | [Agent teams](exercises/05-agent-teams.md) | one detective stops at the first plausible story | 35 (+20) |
-| 06 | [Dynamic workflows](exercises/06-dynamic-workflows.md) | a job too big for a few agents, and who checks the findings? | 25 |
+| 06 | [Dynamic workflows](exercises/06-dynamic-workflows.md) | the same check for every file, every time, by everyone | 50 (+10) |
 | 07 | [Bonus: /goal](exercises/07-bonus-goal.md) | Claude stops halfway a long task | 15 |
 
 ## Check your work
