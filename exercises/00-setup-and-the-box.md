@@ -4,6 +4,11 @@
 
 Today you run many agents at once. Before that: a working setup, and a box around Claude.
 
+> **Use the terminal.** The exercises are written for the Claude Code CLI: flags like
+> `claude -n` and `claude --settings`, and keys like `Esc` `Esc`. Using VS Code? Open this
+> folder, then run `claude` in the integrated terminal (`` Ctrl+` ``), not in the Claude
+> panel of the extension.
+
 ## Part A · Setup (5 min)
 
 ```bash

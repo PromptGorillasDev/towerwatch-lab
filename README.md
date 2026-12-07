@@ -4,6 +4,11 @@ A small codebase for a fleet of mobile camera towers, with tickets, logs and a c
 Today you use every way Claude Code can work on more than one thing at once, and you find
 out for yourself when each one is the right tool.
 
+> **Use the terminal.** The exercises are written for the Claude Code CLI: flags like
+> `claude -n` and `claude --settings`, and keys like `Esc` `Esc`. Using VS Code? Open this
+> folder, then run `claude` in the integrated terminal (`` Ctrl+` ``), not in the Claude
+> panel of the extension.
+
 ## The path
 
 Each exercise ends at a wall. The next one gets you over it.
