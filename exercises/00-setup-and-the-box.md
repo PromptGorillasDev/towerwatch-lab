@@ -7,7 +7,7 @@ Today you run many agents at once. Before that: a working setup, and a box aroun
 ## Part A · Setup (5 min)
 
 ```bash
-git clone <lab-url> towerwatch-lab
+git clone https://github.com/PromptGorillasDev/towerwatch-lab.git
 cd towerwatch-lab
 git remote remove origin        # agents push their branches; today they push nowhere
 python3 lab.py check 0          # Windows without python3: use  py lab.py check 0
