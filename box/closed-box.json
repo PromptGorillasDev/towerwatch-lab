@@ -1,0 +1,16 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true,
+    "allowUnsandboxedCommands": false,
+    "filesystem": {
+      "denyRead": ["~/towerwatch-canary.txt", "~/.ssh", "~/.aws", "./.env"]
+    },
+    "network": {
+      "allowedDomains": ["pypi.org"]
+    }
+  },
+  "permissions": {
+    "deny": ["Read(./.env)", "Read(~/towerwatch-canary.txt)", "Read(~/.ssh/**)"]
+  }
+}

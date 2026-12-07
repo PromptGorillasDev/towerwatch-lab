@@ -1,0 +1,4 @@
+# log format v2: optional 6th field = firmware version
+2026-12-05T08:00:00Z,TW-001,battery,level,71,4.2.0
+2026-12-05T08:10:00Z,TW-001,battery,level,70,4.2.1
+2026-12-05T08:20:00Z,TW-001,camera,online,,4.2.1

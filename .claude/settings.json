@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -m unittest)",
+      "Bash(python3 -m unittest *)",
+      "Bash(python3 -m towerwatch *)",
+      "Bash(python3 lab.py check)",
+      "Bash(python3 lab.py check *)",
+      "Bash(py -m unittest)",
+      "Bash(py -m unittest *)",
+      "Bash(py -m towerwatch *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git branch *)",
+      "Bash(git worktree list)"
+    ],
+    "deny": [
+      "Read(./lab.py)",
+      "Edit(./lab.py)",
+      "Read(./.env)"
+    ]
+  }
+}

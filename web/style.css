@@ -1,0 +1,9 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f6f5f0; color: #1d2433; }
+header { display: flex; align-items: baseline; gap: 24px; padding: 24px 32px; background: #1d2433; color: #fff; }
+header h1 { margin: 0; font-size: 28px; }
+.summary { margin: 0; color: #c9cdd6; }
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; padding: 32px; }
+.tower { background: #fff; border: 2px solid #e2dfd5; border-radius: 12px; padding: 16px; }
+.tower h2 { margin: 0 0 4px; font-size: 18px; }
+.tower .site { margin: 0 0 12px; color: #6b7280; font-size: 13px; }
+.tower .battery { font-family: ui-monospace, monospace; }

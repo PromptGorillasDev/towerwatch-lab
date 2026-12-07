@@ -1,0 +1,4 @@
+# log format v2: optional 6th field = firmware version
+2026-12-05T07:50:00Z,TW-003,battery,level,88,4.1.9
+2026-12-05T08:00:00Z,TW-003,motion,detected,,4.1.9
+2026-12-05T08:10:00Z,TW-003,battery,level,87,4.1.9

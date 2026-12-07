@@ -1,0 +1,160 @@
+{
+ "frames": [
+  {
+   "type": "battery",
+   "millivolts": 11638,
+   "percent": 35
+  },
+  {
+   "type": "battery",
+   "millivolts": 12029,
+   "percent": 57
+  },
+  {
+   "type": "battery",
+   "millivolts": 12954,
+   "percent": 100
+  },
+  {
+   "type": "temperature",
+   "celsius": 10.8
+  },
+  {
+   "type": "tilt",
+   "alarm": true,
+   "degrees": 21
+  },
+  {
+   "type": "battery",
+   "millivolts": 12268,
+   "percent": 70
+  },
+  {
+   "type": "temperature",
+   "celsius": -11.7
+  },
+  {
+   "type": "tilt",
+   "alarm": true,
+   "degrees": 31
+  },
+  {
+   "type": "temperature",
+   "celsius": -12.0
+  },
+  {
+   "type": "temperature",
+   "celsius": 7.4
+  },
+  {
+   "type": "battery",
+   "millivolts": 12982,
+   "percent": 100
+  },
+  {
+   "type": "temperature",
+   "celsius": -9.6
+  },
+  {
+   "type": "tilt",
+   "alarm": false,
+   "degrees": 25
+  },
+  {
+   "type": "temperature",
+   "celsius": 12.6
+  },
+  {
+   "type": "door",
+   "open": true
+  },
+  {
+   "type": "battery",
+   "millivolts": 12161,
+   "percent": 64
+  },
+  {
+   "type": "tilt",
+   "alarm": true,
+   "degrees": 21
+  },
+  {
+   "type": "tilt",
+   "alarm": false,
+   "degrees": 15
+  },
+  {
+   "type": "tilt",
+   "alarm": false,
+   "degrees": 14
+  },
+  {
+   "type": "door",
+   "open": false
+  },
+  {
+   "type": "temperature",
+   "celsius": 7.2
+  },
+  {
+   "type": "tilt",
+   "alarm": true,
+   "degrees": 10
+  },
+  {
+   "type": "battery",
+   "millivolts": 11101,
+   "percent": 6
+  },
+  {
+   "type": "battery",
+   "millivolts": 12040,
+   "percent": 58
+  },
+  {
+   "type": "tilt",
+   "alarm": false,
+   "degrees": 30
+  },
+  {
+   "type": "battery",
+   "millivolts": 11746,
+   "percent": 41
+  },
+  {
+   "type": "temperature",
+   "celsius": 11.4
+  },
+  {
+   "type": "temperature",
+   "celsius": 9.6
+  },
+  {
+   "type": "temperature",
+   "celsius": -8.9
+  },
+  {
+   "type": "battery",
+   "millivolts": 11431,
+   "percent": 24
+  }
+ ],
+ "errors": [
+  [
+   10,
+   "bad checksum"
+  ],
+  [
+   15,
+   "unknown type 0x05"
+  ],
+  [
+   22,
+   "bad door value 2"
+  ],
+  [
+   26,
+   "length mismatch"
+  ]
+ ]
+}
